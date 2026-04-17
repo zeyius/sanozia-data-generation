@@ -5,38 +5,51 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 
 // ─── CONFIG ──────────────────────────────────────────────────────────────────
 
-const SUPABASE_URL = "YOUR_SUPABASE_URL";
-const SUPABASE_SERVICE_ROLE_KEY = "YOUR_SERVICE_ROLE_KEY"; // bypasses RLS
-const LLM_API_KEY = "YOUR_LLM_API_KEY";
-const LLM_MODEL = "mistralai/mistral-7b-instruct";
+const SUPABASE_URL = "https://ztmmullgyptsfwsucstl.supabase.co";
+const SUPABASE_SERVICE_ROLE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp0bW11bGxneXB0c2Z3c3Vjc3RsIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc3MTc1ODU4OCwiZXhwIjoyMDg3MzM0NTg4fQ.DdEdv5WgqZ8GIENUGDTP-RiMZDacA9dkH3acZrzcWck"; // bypasses RLS
+const LLM_API_KEY = "eur_LWLfksJ4Wdz8.FXOHRUbUfy3MDDdielx3XY4Qv94fynJg";
+const LLM_MODEL = "devstral-2";
 const OUTPUT_FILE = "./sanozia-dataset.jsonl";
 
 // Personas: map of name → profile_id (fill these in from your DB)
 const PERSONAS: Record<string, string> = {
-  Pedro: "uuid-pedro-here",
-  Leila: "uuid-leila-here",
-  Omar:  "uuid-omar-here",
-  Sara:  "uuid-sara-here",
-  Marc:  "uuid-marc-here",
+  Pedro: "58dc5376-c447-4220-bcfd-e168a626edc1",
+  Leila: "781e794a-91e1-4080-bd57-1bf80f681ace",
+  Omar:  "72a4862b-6b8f-49f9-9640-f61f6977f270",
+  Sara:  "b4fe446b-faad-4478-98c9-f16ac729b14a",
+  Marc:  "e539a6ef-206c-4c89-bbb1-6fada777c393",
 };
 
 // Date ranges to generate per persona
 // Each entry is [from, to] — we'll generate one snapshot per range
 const DATE_RANGES: [string, string][] = [
-  ["2024-08-01", "2024-08-31"],
-  ["2024-09-01", "2024-09-30"],
-  ["2024-10-01", "2024-10-31"],
-  ["2024-11-01", "2024-11-30"],
-  ["2024-12-01", "2024-12-31"],
-  ["2025-01-01", "2025-01-31"],
-  ["2024-08-01", "2024-10-31"], // 3-month ranges
-  ["2024-09-01", "2024-11-30"],
-  ["2024-10-01", "2024-12-31"],
-  ["2024-11-01", "2025-01-31"],
-  ["2024-08-01", "2024-09-14"], // 2-week ranges
-  ["2024-09-15", "2024-09-30"],
-  ["2024-10-01", "2024-10-14"],
-  ["2024-10-15", "2024-10-31"],
+  // Monthly ranges
+  ["2025-09-01", "2025-09-30"],
+  ["2025-10-01", "2025-10-31"],
+  ["2025-11-01", "2025-11-30"],
+  ["2025-12-01", "2025-12-31"],
+  ["2026-01-01", "2026-01-31"],
+  ["2026-02-01", "2026-02-28"],
+  ["2026-03-01", "2026-03-09"],
+  // 3-month ranges
+  ["2025-09-01", "2025-11-30"],
+  ["2025-10-01", "2025-12-31"],
+  ["2025-11-01", "2026-01-31"],
+  ["2025-12-01", "2026-02-28"],
+  ["2026-01-01", "2026-03-09"],
+  // 2-week ranges
+  ["2025-09-09", "2025-09-23"],
+  ["2025-09-24", "2025-10-07"],
+  ["2025-10-08", "2025-10-21"],
+  ["2025-10-22", "2025-11-04"],
+  ["2025-11-05", "2025-11-18"],
+  ["2025-11-19", "2025-12-02"],
+  ["2025-12-03", "2025-12-16"],
+  ["2025-12-17", "2025-12-31"],
+  ["2026-01-01", "2026-01-14"],
+  ["2026-01-15", "2026-01-31"],
+  ["2026-02-01", "2026-02-14"],
+  ["2026-02-15", "2026-02-28"],
 ];
 
 // ─── HELPERS ─────────────────────────────────────────────────────────────────
@@ -415,7 +428,7 @@ async function main() {
 
       try {
         // 1. Fetch snapshot
-        const { data: snapshot, error: snapErr } = await supabase.rpc("build_report_snapshot", {
+        const { data: snapshot, error: snapErr } = await supabase.rpc("snapshot_builder", {
           p_profile_id: profileId,
           p_d_from: from,
           p_d_to: to,
